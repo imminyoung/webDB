@@ -1,139 +1,66 @@
-const http = require('http');
-const fs = require('fs');
+const express = require('express');
+const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 const path = require('path');
-const url = require('url');
+const mysql = require('mysql2');
 
-const { getUserFromCookie } = require('./lib/authHelper');
+const { getUserFromSession } = require('./lib/auth');
 const { getMenuByRole } = require('./lib/menuGenerator');
-const { showLoginPage, handleLoginSubmit, handleLogoutRequest } = require('./routes/authRouter');
+const db = require('./lib/db');
 
-const PORT = 3000;
+const authRouter = require('./routes/authRouter');
+const codeRouter = require('./routes/codeRouter');
+const productRouter = require('./routes/productRouter');
+const personRouter = require('./routes/personRouter');
+const boardRouter = require('./routes/boardRouter');
+const rootRouter = require('./routes/rootRouter');
 
-// EJS 렌더러 (간단 구현)
-function renderEJS(templateName, context = {}) {
-  const filePath = path.join(__dirname, 'views', templateName);
-  let template = fs.readFileSync(filePath, 'utf-8');
+const app = express();
 
-  // <%- include(body) %> 처리
-  template = template.replace(/<%[-]\s*include\(\s*(.*?)\s*\)\s*%>/g, (match, bodyVar) => {
-    const bodyName = bodyVar.replace(/['"]/g, '').trim();
-    const bodyValue = context[bodyName] || bodyName;
-    const bodyPath = path.join(__dirname, 'views', `${bodyValue}.ejs`);
-    return fs.readFileSync(bodyPath, 'utf-8');
-  });
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
-  // EJS 처리: 전체 템플릿을 함수로 변환
-  const keys = Object.keys(context);
-  const values = Object.values(context);
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
-  // forEach, if 등 <% %> 블록을 처리하기 위해 함수 생성 방식 사용
-  const lines = [];
-  lines.push('let __html = "";');
-
-  const parts = template.split(/(<%-[\s\S]*?%>|<%=[\s\S]*?%>|<%[\s\S]*?%>)/);
-  for (const part of parts) {
-    if (part.startsWith('<%-')) {
-      // raw HTML 출력
-      const expr = part.slice(3, -2).trim();
-      lines.push(`__html += (${expr}) != null ? (${expr}) : '';`);
-    } else if (part.startsWith('<%=')) {
-      // 이스케이프 출력
-      const expr = part.slice(3, -2).trim();
-      lines.push(`__html += escape(${expr});`);
-    } else if (part.startsWith('<%')) {
-      // 코드 실행
-      const code = part.slice(2, -2);
-      lines.push(code);
-    } else {
-      // 일반 텍스트
-      lines.push(`__html += ${JSON.stringify(part)};`);
-    }
-  }
-  lines.push('return __html;');
-
-  function escape(val) {
-    if (val == null) return '';
-    return String(val)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  try {
-    const fn = new Function('escape', ...keys, lines.join('\n'));
-    return fn(escape, ...values);
-  } catch (e) {
-    console.error('[renderEJS Error]', e.message);
-    return `<pre>Template Error: ${e.message}</pre>`;
-  }
-}
-
-// MIME 타입
-const mimeTypes = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'application/javascript',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon'
-};
-
-// 정적 파일 서빙
-function serveStatic(req, res, filePath) {
-  const ext = path.extname(filePath).toLowerCase();
-  const contentType = mimeTypes[ext] || 'application/octet-stream';
-  fs.readFile(filePath, (err, data) => {
-    if (err) {
-      res.writeHead(404);
-      res.end('Not Found');
-    } else {
-      res.writeHead(200, { 'Content-Type': contentType });
-      res.end(data);
-    }
-  });
-}
-
-// 메인 페이지 렌더링
-function serveDashboard(req, res) {
-  const user = getUserFromCookie(req);
-  const menus = getMenuByRole(user.userRole);
-  const html = renderEJS('mainFrame.ejs', { ...user, menus, body: 'dashboard' });
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(html);
-}
-
-// 서버 생성
-const server = http.createServer((req, res) => {
-  const pathname = url.parse(req.url).pathname;
-
-  // 정적 파일
-  if (pathname.startsWith('/css/') || pathname.startsWith('/js/') || pathname.startsWith('/image/')) {
-    return serveStatic(req, res, path.join(__dirname, 'public', pathname));
-  }
-
-  // 라우팅
-  if (pathname === '/auth/login' && req.method === 'GET') {
-    showLoginPage(req, res, renderEJS);
-  } else if (pathname === '/auth/login' && req.method === 'POST') {
-    handleLoginSubmit(req, res, renderEJS);
-  } else if (pathname === '/auth/logout') {
-    handleLogoutRequest(req, res);
-  } else if (pathname === '/') {
-    const user = getUserFromCookie(req);
-    if (!user.isLoggedIn) {
-      res.writeHead(302, { Location: '/auth/login' });
-      res.end();
-      return;
-    }
-    serveDashboard(req, res);
-  } else {
-    res.writeHead(404);
-    res.end('Not Found');
-  }
+// 세션 스토어 (별도 mysql2 풀 사용)
+const options = mysql.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: 'root',
+  database: 'webdb2026'
 });
-server.listen(3000, () => console.log('http://localhost:3000'));
+
+const sessionStore = new MySQLStore({}, options);
+
+app.use(session({
+  secret: 'keyboard cat',
+  resave: false,
+  saveUninitialized: true,
+  store: sessionStore,
+  cookie: { maxAge: 3600000 }
+}));
+
+// 모든 요청에 사용자 정보·메뉴·boardtypes·codes 주입
+app.use((req, res, next) => {
+  const user = getUserFromSession(req);
+  const menus = getMenuByRole(user.userRole);
+  db.query('SELECT * FROM boardtype; SELECT * FROM code ORDER BY main_id, sub_id;', (err, results) => {
+    Object.assign(res.locals, user, {
+      menus,
+      boardtypes: err ? [] : results[0],
+      codes:      err ? [] : results[1]
+    });
+    next();
+  });
+});
+
+app.use('/auth', authRouter);
+app.use('/code', codeRouter);
+app.use('/product', productRouter);
+app.use('/person', personRouter);
+app.use('/board', boardRouter);
+app.use('/', rootRouter);
+
+app.listen(3000, () => console.log('서버 시작: http://localhost:3000'));

@@ -1,0 +1,36 @@
+<h2><%= btname[0].title %></h2>
+
+<table class="table table-bordered border-primary table-hover" style="text-align: center;">
+  <thead class="table-primary">
+    <tr><th>작성자</th><th>제목</th><th>날짜</th></tr>
+  </thead>
+  <% if (boards.length === 0) { %>
+    <tr><td colspan="3">글쓰기 버튼으로 글을 작성하세요.</td></tr>
+  <% } else { %>
+    <% boards.forEach(function(b) { %>
+    <tr>
+      <td><%= b.name %></td>
+      <td><a href="/board/detail/<%= b.board_id %>/<%= pNum %>" style="text-decoration:none;"><%= b.title %></a></td>
+      <td><%= b.date %></td>
+    </tr>
+    <% }); %>
+  <% } %>
+</table>
+
+<div class="d-flex justify-content-between align-items-center mt-2">
+  <div>
+    <% var j = 1; while (j <= totalPages) { %>
+      <% if (j == pNum) { %>
+        <strong><%= j %></strong>&nbsp;
+      <% } else { %>
+        <a href="/board/view/<%= typeId %>/<%= j %>"><%= j %></a>&nbsp;
+      <% } %>
+    <% j++; } %>
+  </div>
+
+  <% if (cls === 'MNG' || (cls === 'CST' && btname[0].write_YN === 'Y')) { %>
+    <a href="/board/create/<%= typeId %>">
+      <button type="button" class="btn btn-info btn-sm">글쓰기</button>
+    </a>
+  <% } %>
+</div>

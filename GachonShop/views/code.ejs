@@ -1,0 +1,30 @@
+<table class="table table-bordered border-primary table-hover" style="text-align: center;">
+  <thead class="table-primary">
+    <th>대분류</th><th>대분류명</th><th>소분류</th><th>소분류명</th><th>시작일</th><th>종료일</th><th colspan="2"></th>
+  </thead>
+  <% codes.forEach(function(c) { %>
+  <tr>
+    <td><%= c.main_id %></td>
+    <td><%= c.main_name %></td>
+    <td><%= c.sub_id %></td>
+    <td><%= c.sub_name %></td>
+    <td><%= c.start %></td>
+    <td><%= c.end %></td>
+    <td>
+      <a href="/code/edit?main=<%= c.main_id %>&sub=<%= c.sub_id %>&start=<%= c.start %>&end=<%= c.end %>" style="text-decoration:none;">수정</a>
+    </td>
+    <td>
+      <form method="POST" action="/code/delete" style="display:inline"
+            onsubmit="return confirm('정말로 삭제하시겠습니까?')">
+        <input type="hidden" name="main" value="<%= c.main_id %>">
+        <input type="hidden" name="sub" value="<%= c.sub_id %>">
+        <input type="hidden" name="start" value="<%= c.start %>">
+        <input type="hidden" name="end" value="<%= c.end %>">
+        <button type="submit" style="background:none;border:none;padding:0;cursor:pointer;color:inherit;">삭제</button>
+      </form>
+    </td>
+  </tr>
+  <% }); %>
+</table>
+
+<a href="/code/add"><button class="btn btn-outline-secondary btn-sm" type="button">코드 추가</button></a>

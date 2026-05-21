@@ -1,0 +1,21 @@
+<table class="table table-bordered border-primary table-hover" style="text-align: center;">
+  <thead class="table-primary">
+    <th>ID</th><th>PW</th><th>이름</th><th>성별</th><th>주소</th><th>전화번호</th><th>생일</th><th>클래스</th><th colspan="2">메뉴</th>
+  </thead>
+  <% persons.forEach(function(p) { %>
+  <tr>
+    <td><%= p.loginid %></td>
+    <td><%= p.password %></td>
+    <td><%= p.name %></td>
+    <td><%= p.mf === 'M' ? '남자' : '여자' %></td>
+    <td><%= p.address %></td>
+    <td><%= p.tel %></td>
+    <td><%= p.birth %></td>
+    <td><%= p.class %></td>
+    <td><a href="/person/update/<%= p.loginid %>" style="text-decoration: none;">수정</a></td>
+    <td><a href="/person/delete/<%= p.loginid %>" onclick="if(confirm('정말로 삭제하시겠습니까?')==false){return false}" style="text-decoration: none;">삭제</a></td>
+  </tr>
+  <% }); %>
+</table>
+
+<a href="/person/create"><button class="btn btn-outline-secondary btn-sm" type="button">고객 추가</button></a>

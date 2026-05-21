@@ -1,0 +1,49 @@
+<div class="container">
+  <h2><%= formCode ? '코드 수정' : '코드 추가' %></h2>
+  <form action="<%= formAction %>" method="post">
+    <div class="mb-3">
+      <label class="form-label">대분류</label>
+      <% if (formCode) { %>
+        <input class="form-control" type="text" value="<%= formCode.main_id %>" style="width:300px;" readonly />
+      <% } else { %>
+        <input class="form-control" type="text" name="main_id" style="width:300px;" />
+      <% } %>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">대분류명</label>
+      <input class="form-control" type="text" name="main_name"
+        value="<%= formCode ? formCode.main_name : '' %>" style="width:300px;" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">소분류</label>
+      <% if (formCode) { %>
+        <input class="form-control" type="text" value="<%= formCode.sub_id %>" style="width:300px;" readonly />
+      <% } else { %>
+        <input class="form-control" type="text" name="sub_id" style="width:300px;" />
+      <% } %>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">소분류명</label>
+      <input class="form-control" type="text" name="sub_name"
+        value="<%= formCode ? formCode.sub_name : '' %>" style="width:300px;" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">시작일</label>
+      <% if (formCode) { %>
+        <input class="form-control" type="text" value="<%= formCode.start %>" style="width:300px;" readonly />
+      <% } else { %>
+        <input class="form-control" type="text" name="start" style="width:300px;" />
+      <% } %>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">종료일</label>
+      <% if (formCode) { %>
+        <input class="form-control" type="text" value="<%= formCode.end %>" style="width:300px;" readonly />
+      <% } else { %>
+        <input class="form-control" type="text" name="end" style="width:300px;" />
+      <% } %>
+    </div>
+    <button class="btn btn-outline-primary btn-sm" type="submit">입력</button>
+    <a href="/code"><button class="btn btn-outline-secondary btn-sm" type="button">코드 목록 돌아가기</button></a>
+  </form>
+</div>

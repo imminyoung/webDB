@@ -1,19 +1,72 @@
 <div class="login-container">
-  <div class="login-box">
-    <h2>로그인</h2>
-    <% if (typeof error !== 'undefined' && error) { %>
-      <p class="login-error"><%= error %></p>
+  <div class="login-box" style="max-width: <%= (typeof mode !== 'undefined' && mode === 'signup') ? '460px' : '380px' %>;">
+
+    <% if (typeof mode !== 'undefined' && mode === 'signup') { %>
+      <h2>회원가입</h2>
+      <% if (typeof error !== 'undefined' && error) { %>
+        <p class="login-error"><%= error %></p>
+      <% } %>
+      <% if (typeof success !== 'undefined' && success) { %>
+        <p style="color:#27ae60;background:#eafaf1;padding:10px;border-radius:8px;margin-bottom:16px;text-align:center;font-size:14px;"><%= success %></p>
+      <% } %>
+      <form method="POST" action="/auth/signup">
+        <div class="input-group">
+          <i class='bx bx-user'></i>
+          <input type="text" name="loginid" placeholder="아이디 (최대 10자)" maxlength="10" required>
+        </div>
+        <div class="input-group">
+          <i class='bx bx-lock-alt'></i>
+          <input type="password" name="password" placeholder="비밀번호 (최대 20자)" maxlength="20" required>
+        </div>
+        <div class="input-group">
+          <i class='bx bx-id-card'></i>
+          <input type="text" name="name" placeholder="이름" maxlength="20" required>
+        </div>
+        <div class="input-group">
+          <i class='bx bx-male-female'></i>
+          <select name="mf" style="flex:1;border:none;outline:none;padding:13px 0;font-size:15px;background:transparent;">
+            <option value="M">남자</option>
+            <option value="F">여자</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <i class='bx bx-map'></i>
+          <input type="text" name="address" placeholder="주소" maxlength="100">
+        </div>
+        <div class="input-group">
+          <i class='bx bx-phone'></i>
+          <input type="text" name="tel" placeholder="전화번호 (예: 010-1234-5678)" maxlength="13">
+        </div>
+        <div class="input-group">
+          <i class='bx bx-calendar'></i>
+          <input type="text" name="birth" placeholder="생년월일 (예: 19990101)" maxlength="8">
+        </div>
+        <button type="submit">가입하기</button>
+      </form>
+      <p style="text-align:center;margin-top:16px;font-size:14px;color:#666;">
+        이미 계정이 있으신가요? <a href="/auth/login" style="color:#1e1e2e;font-weight:600;">로그인</a>
+      </p>
+
+    <% } else { %>
+      <h2>로그인</h2>
+      <% if (typeof error !== 'undefined' && error) { %>
+        <p class="login-error"><%= error %></p>
+      <% } %>
+      <form method="POST" action="/auth/login_process">
+        <div class="input-group">
+          <i class='bx bx-user'></i>
+          <input type="text" name="loginid" placeholder="아이디" required>
+        </div>
+        <div class="input-group">
+          <i class='bx bx-lock-alt'></i>
+          <input type="password" name="password" placeholder="비밀번호" required>
+        </div>
+        <button type="submit">로그인</button>
+      </form>
+      <p style="text-align:center;margin-top:16px;font-size:14px;color:#666;">
+        계정이 없으신가요? <a href="/auth/signup" style="color:#1e1e2e;font-weight:600;">회원가입</a>
+      </p>
     <% } %>
-    <form method="POST" action="/auth/login">
-      <div class="input-group">
-        <i class='bx bx-user'></i>
-        <input type="text" name="loginid" placeholder="아이디" required>
-      </div>
-      <div class="input-group">
-        <i class='bx bx-lock-alt'></i>
-        <input type="password" name="password" placeholder="비밀번호" required>
-      </div>
-      <button type="submit">로그인</button>
-    </form>
+
   </div>
 </div>

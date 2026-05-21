@@ -1,48 +1,35 @@
 const menusByRole = {
+  // MNG(관리자) → DB Admin 메뉴
   'admin': [
-    { name: 'Dashboard', href: '#', icon: 'bx bxs-grid-alt', submenu: [] },
+    { name: 'Dashboard', href: '/', icon: 'bx bxs-grid-alt', submenu: [] },
     {
       name: 'Category', href: '#', icon: 'bx bx-collection',
-      submenu: [
-        { name: '전자제품', href: '#' },
-        { name: '의류', href: '#' },
-        { name: '식품', href: '#' }
-      ]
+      submenu: []
     },
     {
       name: 'Board', href: '#', icon: 'bx bx-bookmark',
-      submenu: [
-        { name: '공지사항', href: '#' },
-        { name: '자유게시판', href: '#' }
-      ]
+      submenu: []
     },
-    { name: 'Purchase List', href: '#', icon: 'bx bx-list-ul', submenu: [] },
-    { name: 'Cart', href: '#', icon: 'bx bx-shopping-bag', submenu: [] },
     {
       name: 'DB Admin', href: '#', icon: 'bx bx-data',
       submenu: [
-        { name: '사용자 관리', href: '#' },
-        { name: '상품 관리', href: '#' }
+        { name: '코드 관리', href: '/code' },
+        { name: '상품 관리', href: '/product' },
+        { name: '사용자 관리', href: '/person/view' },
+        { name: '게시판 관리', href: '/board/type/view' }
       ]
-    },
-
+    }
   ],
+  // CEO(경영진) → Analytic 메뉴
   'ceo': [
-    { name: 'Dashboard', href: '#', icon: 'bx bxs-grid-alt', submenu: [] },
+    { name: 'Dashboard', href: '/', icon: 'bx bxs-grid-alt', submenu: [] },
     {
       name: 'Category', href: '#', icon: 'bx bx-collection',
-      submenu: [
-        { name: '전자제품', href: '#' },
-        { name: '의류', href: '#' },
-        { name: '식품', href: '#' }
-      ]
+      submenu: []
     },
     {
       name: 'Board', href: '#', icon: 'bx bx-bookmark',
-      submenu: [
-        { name: '공지사항', href: '#' },
-        { name: '자유게시판', href: '#' }
-      ]
+      submenu: []
     },
     { name: 'Purchase List', href: '#', icon: 'bx bx-list-ul', submenu: [] },
     { name: 'Cart', href: '#', icon: 'bx bx-shopping-bag', submenu: [] },
@@ -55,22 +42,16 @@ const menusByRole = {
       ]
     }
   ],
+  // CST(고객) → Purchase List, Cart 메뉴
   'customer': [
-    { name: 'Dashboard', href: '#', icon: 'bx bxs-grid-alt', submenu: [] },
+    { name: 'Dashboard', href: '/', icon: 'bx bxs-grid-alt', submenu: [] },
     {
       name: 'Category', href: '#', icon: 'bx bx-collection',
-      submenu: [
-        { name: '전자제품', href: '#' },
-        { name: '의류', href: '#' },
-        { name: '식품', href: '#' }
-      ]
+      submenu: []
     },
     {
       name: 'Board', href: '#', icon: 'bx bx-bookmark',
-      submenu: [
-        { name: '공지사항', href: '#' },
-        { name: '자유게시판', href: '#' }
-      ]
+      submenu: []
     },
     { name: 'Purchase List', href: '#', icon: 'bx bx-list-ul', submenu: [] },
     { name: 'Cart', href: '#', icon: 'bx bx-shopping-bag', submenu: [] },
@@ -81,27 +62,21 @@ const menusByRole = {
       ]
     }
   ],
+  // 로그인 전 → Setting에서 회원가입만 노출
   'guest': [
-    { name: 'Dashboard', href: '#', icon: 'bx bxs-grid-alt', submenu: [] },
+    { name: 'Dashboard', href: '/', icon: 'bx bxs-grid-alt', submenu: [] },
     {
       name: 'Category', href: '#', icon: 'bx bx-collection',
-      submenu: [
-        { name: '전자제품', href: '#' },
-        { name: '의류', href: '#' },
-        { name: '식품', href: '#' }
-      ]
+      submenu: []
     },
     {
       name: 'Board', href: '#', icon: 'bx bx-bookmark',
-      submenu: [
-        { name: '공지사항', href: '#' },
-        { name: '자유게시판', href: '#' }
-      ]
+      submenu: []
     },
     {
       name: 'Setting', href: '#', icon: 'bx bx-cog',
       submenu: [
-        { name: '프로필 설정', href: '#' }
+        { name: '회원가입', href: '/auth/signup' }
       ]
     }
   ]
