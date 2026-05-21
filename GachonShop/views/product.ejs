@@ -1,0 +1,38 @@
+<% if (typeof categoryTitle !== 'undefined' && categoryTitle) { %>
+  <h4 class="mb-3"><%= categoryTitle %></h4>
+<% } %>
+
+<table class="table table-bordered" style="text-align: center;">
+  <thead class="table-primary">
+    <th>상품</th><th>상품명</th><th>가격</th><th>재고</th><th>브랜드</th>
+    <% if (cls === 'MNG') { %><th colspan="2"></th><% } %>
+  </thead>
+  <% if (products.length === 0) { %>
+    <tr><td colspan="7">해당 카테고리에 등록된 상품이 없습니다.</td></tr>
+  <% } %>
+  <% products.forEach(function(p) { %>
+  <tr style="vertical-align: middle;">
+    <td>
+      <img src="/images/<%= p.image %>" style="width:100px;height:100px;object-fit:cover;"
+           onerror="this.style.display='none'">
+    </td>
+    <td><%= p.name %></td>
+    <td><%= p.price %></td>
+    <td><%= p.stock %></td>
+    <td><%= p.brand %></td>
+    <% if (cls === 'MNG') { %>
+    <td><a href="/product/edit/<%= p.prod_id %>" style="text-decoration:none;">수정</a></td>
+    <td>
+      <form method="POST" action="/product/delete/<%= p.prod_id %>" style="display:inline"
+            onsubmit="return confirm('정말로 삭제하시겠습니까?')">
+        <button type="submit" style="background:none;border:none;padding:0;cursor:pointer;color:inherit;">삭제</button>
+      </form>
+    </td>
+    <% } %>
+  </tr>
+  <% }); %>
+</table>
+
+<% if (cls === 'MNG') { %>
+<a href="/product/add"><button class="btn btn-outline-secondary btn-sm" type="button">상품 추가</button></a>
+<% } %>

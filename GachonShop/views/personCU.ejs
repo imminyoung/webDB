@@ -1,0 +1,65 @@
+<div class="container">
+
+	<h2><%= mode === 'update' ? '관리자 기능: 회원 정보 수정' : '관리자 기능: 회원생성' %></h2>
+
+	<form method="POST" action="<%= mode === 'update' ? '/person/update_process' : '/person/create_process' %>">
+		<% if (mode === 'update' && formPerson) { %>
+			<input type="hidden" name="loginid" value="<%= formPerson.loginid %>">
+		<% } %>
+
+		<% if (mode !== 'update') { %>
+		<div class="mb-3">
+			<label class="form-label">ID</label>
+			<input class="form-control" type="text" name="loginid" placeholder="아이디를 입력해 주세요" style="width:300px;" required />
+		</div>
+		<% } %>
+
+		<div class="mb-3">
+			<label class="form-label">PW</label>
+			<input class="form-control" type="password" name="password" placeholder="패스워드를 입력해 주세요"
+				value="<%= (formPerson && formPerson.password) ? formPerson.password : '' %>" style="width:300px;" required />
+		</div>
+		<div class="mb-3">
+			<label class="form-label">이름</label>
+			<input class="form-control" type="text" name="name" placeholder="이름을 입력해 주세요"
+				value="<%= (formPerson && formPerson.name) ? formPerson.name : '' %>" style="width:300px;" required />
+		</div>
+
+		<div class="mb-3">
+			<label class="form-label">성별</label>&nbsp;&nbsp;&nbsp;
+			<input type="radio" name="mf" value="M" <%= (!formPerson || formPerson.mf === 'M') ? 'checked' : '' %> />&nbsp;남자&nbsp;&nbsp;&nbsp;
+			<input type="radio" name="mf" value="F" <%= (formPerson && formPerson.mf === 'F') ? 'checked' : '' %> />&nbsp;여자
+		</div>
+		<div class="mb-3">
+			<label class="form-label">주소</label>
+			<input class="form-control" type="text" name="address" placeholder="주소를 입력해 주세요"
+				value="<%= (formPerson && formPerson.address) ? formPerson.address : '' %>" style="width:300px;" />
+		</div>
+		<div class="mb-3">
+			<label class="form-label">진화번호</label>
+			<input class="form-control" type="text" name="tel" placeholder="000-0000-0000"
+				value="<%= (formPerson && formPerson.tel) ? formPerson.tel : '' %>" style="width:300px;" />
+		</div>
+		<div class="mb-3">
+			<label class="form-label">생일</label>
+			<input class="form-control" type="text" name="birth" placeholder="YYYYMMDD"
+				value="<%= (formPerson && formPerson.birth) ? formPerson.birth : '' %>" style="width:300px;" />
+		</div>
+		<% if (mode === 'signup') { %>
+			<input type="hidden" name="pclass" value="CST">
+		<% } else { %>
+		<div class="mb-3">
+			<label class="form-label">CLASS</label>
+			<select class="form-select" name="pclass" style="width:300px;">
+				<option value="CST" <%= (formPerson && formPerson.class === 'CST') ? 'selected' : '' %>>고객</option>
+				<option value="MNG" <%= (formPerson && formPerson.class === 'MNG') ? 'selected' : '' %>>관리자</option>
+				<option value="GUEST" <%= (formPerson && formPerson.class === 'GUEST') ? 'selected' : '' %>>게스트</option>
+			</select>
+		</div>
+		<% } %>
+
+		<button class="btn btn-outline-primary btn-sm" type="submit"><%= mode === 'update' ? '수정' : '입력' %></button>
+		<button class="btn btn-outline-secondary btn-sm" type="button" onclick="location.href='/person/view'">고객 목록 돌아가기</button>
+	</form>
+
+</div>

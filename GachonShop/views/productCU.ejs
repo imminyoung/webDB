@@ -1,0 +1,92 @@
+<div class="container">
+  <script>
+    function displayFileName() {
+      var fileName = $("#file").val().split("\\").pop();
+      $(".upload-name").val(fileName);
+    }
+    function setCategory(sel) {
+      var parts = sel.value.split('|');
+      document.getElementById('main_id').value = parts[0] || '';
+      document.getElementById('sub_id').value = parts[1] || '';
+    }
+  </script>
+
+  <h2><%= formProduct ? '상품 수정' : '상품 추가' %></h2>
+  <form action="<%= formAction %>" method="post" enctype="multipart/form-data" accept-charset="UTF-8">
+    <% if (formProduct) { %>
+      <input type="hidden" name="existing_image" value="<%= formProduct.image %>">
+    <% } %>
+
+    <div class="mb-3">
+      <label class="form-label">카테고리</label>
+      <select onchange="setCategory(this)" style="width:300px;" class="form-select">
+        <option value="">-- 선택 --</option>
+        <% codes.forEach(function(c) {
+          var selected = formProduct && formProduct.main_id == c.main_id && formProduct.sub_id == c.sub_id;
+        %>
+        <option value="<%= c.main_id %>|<%= c.sub_id %>" <%= selected ? 'selected' : '' %>>
+          <%= c.main_name %> : <%= c.sub_name %>
+        </option>
+        <% }); %>
+      </select>
+      <input type="hidden" id="main_id" name="main_id" value="<%= formProduct ? formProduct.main_id : '' %>">
+      <input type="hidden" id="sub_id" name="sub_id" value="<%= formProduct ? formProduct.sub_id : '' %>">
+    </div>
+
+    <table>
+      <tr>
+        <td>
+          <div class="mb-3">
+            <label class="form-label">제품명</label>
+            <input class="form-control" type="text" name="name"
+              value="<%= formProduct ? formProduct.name : '' %>" style="width:300px;" />
+          </div>
+        </td>
+        <td width="30px"></td>
+        <td>
+          <div class="mb-3">
+            <label class="form-label">가격</label>
+            <input class="form-control" type="text" name="price"
+              value="<%= formProduct ? formProduct.price : '' %>" style="width:300px;" />
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="mb-3">
+            <label class="form-label">재고</label>
+            <input class="form-control" type="text" name="stock"
+              value="<%= formProduct ? formProduct.stock : '' %>" style="width:300px;" />
+          </div>
+        </td>
+        <td width="30px"></td>
+        <td>
+          <div class="mb-3">
+            <label class="form-label">브랜드</label>
+            <input class="form-control" type="text" name="brand"
+              value="<%= formProduct ? formProduct.brand : '' %>" style="width:300px;" />
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="mb-3">
+            <label class="form-label">공급자</label>
+            <input class="form-control" type="text" name="supplier"
+              value="<%= formProduct ? formProduct.supplier : '' %>" style="width:300px;" />
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="mb-3">
+      <input class="upload-name form-control" style="width:300px;display:inline-block;"
+        value="<%= formProduct ? formProduct.image : '' %>" placeholder="이미지 파일">
+      <input type="file" id="file" name="uploadFile" onchange="displayFileName()">
+    </div>
+
+    <button class="btn btn-outline-primary btn-sm" type="submit">입력</button>
+    &nbsp;&nbsp;&nbsp;
+    <a href="/product"><button class="btn btn-outline-secondary btn-sm" type="button">제품목록 돌아가기</button></a>
+  </form>
+</div>

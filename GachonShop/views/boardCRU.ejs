@@ -1,0 +1,74 @@
+<div class="container">
+  <h2>
+    <%= btname[0].title %> —
+    <% if (cu === 'C') { %>글쓰기
+    <% } else if (cu === 'R') { %>상세보기
+    <% } else { %>수정
+    <% } %>
+  </h2>
+
+  <% if (cu === 'C' || cu === 'U') { %>
+  <form action="<%= cu === 'C' ? '/board/create_process' : '/board/update_process' %>" method="post">
+    <input type="hidden" name="type_id"  value="<%= typeId %>">
+    <input type="hidden" name="board_id" value="<%= cu === 'U' ? board[0].board_id : '' %>">
+    <input type="hidden" name="pNum"     value="<%= pNum %>">
+    <input type="hidden" name="loginid"  value="<%= loginid %>">
+
+    <div class="mb-3">
+      <label class="form-label">제목</label>
+      <input class="form-control" type="text" name="title"
+        value="<%= cu === 'U' ? board[0].title : '' %>" style="width:500px;" required />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">작성자</label>
+      <input class="form-control" type="text" value="<%= userName %>" style="width:300px;" disabled />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">내용</label>
+      <textarea class="form-control" name="content" style="width:800px;height:200px;"><%= cu === 'U' ? board[0].content : '' %></textarea>
+    </div>
+    <% if (cls !== 'MNG') { %>
+    <div class="mb-3">
+      <label class="form-label"><%= cu === 'U' ? '현재 비밀번호 확인' : '갱신·삭제 시 비밀번호' %></label>
+      <input class="form-control" type="password"
+        name="<%= cu === 'U' ? 'input_pw' : 'password' %>" style="width:300px;" />
+    </div>
+    <% if (cu === 'U') { %>
+    <div class="mb-3">
+      <label class="form-label">새 비밀번호 (변경 시)</label>
+      <input class="form-control" type="password" name="password" style="width:300px;" />
+    </div>
+    <% } %>
+    <% } %>
+
+    <button class="btn btn-outline-primary btn-sm" type="submit"><%= cu === 'C' ? '등록' : '수정' %></button>
+    <button class="btn btn-outline-secondary btn-sm" type="button"
+            onclick="location.href='/board/view/<%= typeId %>/<%= pNum %>'">목록</button>
+  </form>
+
+  <% } else { /* cu === 'R' */ %>
+
+  <table class="table table-bordered" style="width:800px;">
+    <tr><th style="width:120px;">제목</th><td><%= board[0].title %></td></tr>
+    <tr><th>작성자</th><td><%= board[0].name %></td></tr>
+    <tr><th>날짜</th><td><%= board[0].date %></td></tr>
+    <tr><th>내용</th><td style="white-space:pre-wrap;"><%= board[0].content %></td></tr>
+  </table>
+
+  <div class="d-flex gap-2 mt-2">
+    <a href="/board/view/<%= typeId %>/<%= pNum %>">
+      <button type="button" class="btn btn-secondary btn-sm">목록</button>
+    </a>
+    <% if (cls === 'MNG' || (cls === 'CST' && board[0].loginid === loginid)) { %>
+      <a href="/board/update/<%= board[0].board_id %>/<%= typeId %>/<%= pNum %>">
+        <button type="button" class="btn btn-info btn-sm">수정</button>
+      </a>
+      <a href="/board/delete/<%= board[0].board_id %>/<%= typeId %>/<%= pNum %>"
+         onclick="return confirm('정말로 삭제하시겠습니까?')">
+        <button type="button" class="btn btn-danger btn-sm">삭제</button>
+      </a>
+    <% } %>
+  </div>
+
+  <% } %>
+</div>
