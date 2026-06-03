@@ -1,0 +1,70 @@
+<h4 class="mb-3">장바구니</h4>
+
+<form id="cartForm">
+  <table class="table table-bordered table-hover" style="text-align:center;">
+    <thead class="table-primary">
+      <tr>
+        <th>구매선택</th>
+        <th>상품</th>
+        <th>상품명</th>
+        <th>단가</th>
+        <th>담은날</th>
+        <th>수량</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (cartItems.length === 0) { %>
+        <tr><td colspan="6">장바구니가 비어있습니다.</td></tr>
+      <% } %>
+      <% cartItems.forEach(function(c) { %>
+      <tr style="text-align:center; vertical-align:middle;">
+        <td>
+          <input type="checkbox" name="cart_ids" value="<%= c.cart_id %>">
+        </td>
+        <td>
+          <a href="#" style="text-decoration:none;">
+            <img src="/images/<%= c.image %>"
+                 style="width:100px; height:100px;"
+                 onerror="this.style.display='none'">
+          </a>
+        </td>
+        <td><%= c.name %></td>
+        <td><%= c.price %></td>
+        <td><%= c.date %></td>
+        <td>
+          <input type="number" name="qty_<%= c.cart_id %>" value="1" min="1" style="width:70px;">
+        </td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+  <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+    <input type="hidden" id="total" name="numOfCheck" value="0">
+    <button class="btn btn-outline-primary btn-sm" type="button"
+            onclick="submitCart('/purchase/cartbuy')">결제</button>
+    <button class="btn btn-outline-primary btn-sm" type="button"
+            onclick="if(confirm('정말로 삭제하시겠습니까?')){ submitCart('/purchase/cartdelete') }">삭제</button>
+  </div>
+</form>
+
+<a href='/'><button class="btn btn-outline-primary btn-sm">상품 목록 돌아가기</button></a>
+
+<script>
+function submitCart(action) {
+  var checked = document.querySelectorAll('input[name="cart_ids"]:checked');
+  var total = document.getElementById('total');
+  total.value = checked.length;
+
+  if (checked.length === 0) {
+    var msg = action.includes('delete') ? '삭제할 상품을 선택해 주세요.' : '구매할 상품을 선택해 주세요.';
+    alert(msg);
+    return;
+  }
+
+  var form = document.getElementById('cartForm');
+  form.action = action;
+  form.method = 'POST';
+  form.submit();
+}
+</script>

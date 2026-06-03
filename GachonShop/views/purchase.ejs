@@ -1,0 +1,37 @@
+<h4 class="mb-3">구매 목록</h4>
+
+<table class="table table-bordered table-hover" style="text-align:center;">
+  <thead class="table-primary">
+    <tr style="text-align:center; vertical-align:middle;">
+      <th>상품</th><th>상품명</th><th>단가</th><th>구매량</th><th>총금액</th><th>구매일</th><th>취소여부</th>
+    </tr>
+  </thead>
+  <% if (purchases.length === 0) { %>
+    <tr><td colspan="7">구매 내역이 없습니다.</td></tr>
+  <% } %>
+  <% purchases.forEach(function(p) { %>
+  <tr style="text-align:center; vertical-align:middle;">
+    <td>
+      <a href="#" style="text-decoration:none;">
+        <img src="/images/<%= p.image %>"
+             style="width:100px; height:100px;"
+             onerror="this.style.display='none'">
+      </a>
+    </td>
+    <td><%= p.prod_name %></td>
+    <td><%= p.price %></td>
+    <td><%= p.qty %></td>
+    <td><%= p.total %></td>
+    <td><%= p.date %></td>
+    <td>
+      <% if (p.cancel === 'Y') { %>
+        <span class="text-muted">취소된 상품</span>
+      <% } else { %>
+        <a href="/purchase/cancel/<%= p.purchase_id %>"
+           onclick="return confirm('정말로 구매를 취소하시겠습니까?')"
+           style="text-decoration:none;">구매취소</a>
+      <% } %>
+    </td>
+  </tr>
+  <% }); %>
+</table>

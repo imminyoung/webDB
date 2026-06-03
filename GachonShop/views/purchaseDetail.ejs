@@ -1,0 +1,32 @@
+<div class="container" style="max-width:600px;">
+  <h4 class="mb-3">구매 상세</h4>
+
+  <div class="d-flex gap-4 mb-4">
+    <img src="/images/<%= product.image %>" style="width:150px;height:150px;object-fit:cover;border-radius:8px;"
+         onerror="this.style.display='none'">
+    <table class="table table-bordered align-middle" style="flex:1;">
+      <tr><th>상품명</th><td><%= product.name %></td></tr>
+      <tr><th>단가</th><td><%= product.price %> 원</td></tr>
+      <tr><th>브랜드</th><td><%= product.brand %></td></tr>
+    </table>
+  </div>
+
+  <form method="POST" action="/purchase/">
+    <input type="hidden" name="prod_id" value="<%= product.prod_id %>">
+    <input type="hidden" name="price"   value="<%= product.price %>">
+    <div class="mb-3">
+      <label class="form-label">수량</label>
+      <input class="form-control" type="number" name="qty" value="1" min="1" style="width:120px;" required>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">결제</button>
+    </div>
+  </form>
+
+  <form method="POST" action="/purchase/addcart" class="mt-2">
+    <input type="hidden" name="prod_id" value="<%= product.prod_id %>">
+    <button type="submit" class="btn btn-outline-primary btn-sm">장바구니</button>
+  </form>
+
+  <a href="/"><button type="button" class="btn btn-outline-secondary btn-sm mt-2">목록으로</button></a>
+</div>
