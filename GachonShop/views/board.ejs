@@ -10,7 +10,10 @@
     <% boards.forEach(function(b) { %>
     <tr>
       <td><%= b.name %></td>
-      <td><a href="/board/detail/<%= b.board_id %>/<%= pNum %>" style="text-decoration:none;"><%= b.title %></a></td>
+      <td>
+        <% if (b.p_id !== null) { %><span style="color:#888;font-size:12px;">↳ </span><% } %>
+        <a href="/board/detail/<%= b.board_id %>/<%= typeId %>/<%= btname[0].re_YN %>" style="text-decoration:none;"><%= b.title %></a>
+      </td>
       <td><%= b.date %></td>
     </tr>
     <% }); %>

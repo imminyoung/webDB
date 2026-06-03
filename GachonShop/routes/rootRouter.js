@@ -54,8 +54,10 @@ router.get('/detail/:prodId', (req, res) => {
 // GET /cartview
 router.get('/cartview', requireLogin, requireAdmin, (req, res) => {
   db.query(
-    `SELECT c.cart_id, c.loginid, c.date, p.name AS prod_name, p.prod_id
-     FROM cart c INNER JOIN product p ON c.prod_id = p.prod_id
+    `SELECT c.cart_id, c.loginid, pe.name, c.date, p.name AS prod_name, p.prod_id
+     FROM cart c
+     INNER JOIN product p ON c.prod_id = p.prod_id
+     INNER JOIN person pe ON c.loginid = pe.loginid
      ORDER BY c.cart_id DESC`,
     (err, rows) => {
       if (err) return res.status(500).send('DB 오류');
@@ -101,8 +103,9 @@ router.get('/cartdelete/:id', requireLogin, requireAdmin, (req, res) => {
 // GET /purchaseview
 router.get('/purchaseview', requireLogin, requireAdmin, (req, res) => {
   db.query(
-    `SELECT pu.*, p.name AS prod_name FROM purchase pu
+    `SELECT pu.*, p.name AS prod_name, pe.name FROM purchase pu
      INNER JOIN product p ON pu.prod_id = p.prod_id
+     INNER JOIN person pe ON pu.loginid = pe.loginid
      ORDER BY pu.purchase_id DESC`,
     (err, rows) => {
       if (err) return res.status(500).send('DB 오류');

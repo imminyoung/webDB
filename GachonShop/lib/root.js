@@ -1,7 +1,7 @@
 const db = require('./db');
 const sanitizeHtml = require('sanitize-html');
 
-// 세션에서 사용자 정보를 가져오는 내부 함수 [cite: 1183-1193]
+// 세션에서 사용자 정보를 가져오는 내부 함수
 function authIsOwner(req, res) {
     var name = 'Guest';
     var login = false;
@@ -16,12 +16,12 @@ function authIsOwner(req, res) {
 }
 
 module.exports = {
-    // 메인 홈 화면 로직 [cite: 1194-1209]
+    // 메인 홈 화면 로직 
     home: (req, res) => {
-        // 1. 사용자 인증 정보 확인 [cite: 1197]
+        // 사용자 인증 정보 확인 
         var { login, name, cls } = authIsOwner(req, res);
         
-        // 2. 메인에 보여줄 상품 목록 쿼리 [cite: 1198]
+        // 메인에 보여줄 상품 목록 쿼리
         var sql2 = `SELECT * FROM product;`;
         
         db.query(sql2, (error, results) => {
@@ -30,7 +30,7 @@ module.exports = {
                 return res.status(500).send("데이터베이스 조회 중 오류가 발생했습니다.");
             }
 
-            // 3. mainFrame.ejs로 전달할 데이터 구성]
+            // mainFrame.ejs로 전달할 데이터 구성
             var context = {
                 who: name,     
                 login: login,  
@@ -39,7 +39,7 @@ module.exports = {
                 products: results
             };
 
-            // 4. 화면 렌더링 실행 [cite: 1206-1208]
+            // 화면 렌더링 실행
             res.render('mainFrame', context, (err, html) => {
                 if (err) {
                     console.error("렌더링 오류:", err);

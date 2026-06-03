@@ -73,10 +73,10 @@ router.get('/view/:typeId/:pNum', (req, res) => {
     const offs        = (pNum - 1) * numPerPage;
 
     db.query(
-      `SELECT b.board_id, b.title, b.date, p.name
+      `SELECT b.board_id, b.title, b.date, b.p_id, p.name
        FROM board b INNER JOIN person p ON b.loginid = p.loginid
-       WHERE b.type_id = ? AND b.p_id = 0
-       ORDER BY b.date DESC, b.board_id DESC LIMIT ? OFFSET ?`,
+       WHERE b.type_id = ?
+       ORDER BY b.p_id DESC, b.board_id ASC LIMIT ? OFFSET ?`,
       [typeId, numPerPage, offs],
       (err2, boards) => {
         if (err2) return res.status(500).send('DB 오류');
@@ -110,7 +110,7 @@ router.post('/create_process', requireLogin, (req, res) => {
   const { type_id, loginid, password, title, content } = req.body;
   const date = new Date().toISOString().slice(0, 10);
   db.query(
-    'INSERT INTO board (type_id, loginid, password, title, date, content, p_id) VALUES (?, ?, ?, ?, ?, ?, 0)',
+    'INSERT INTO board (type_id, loginid, password, title, date, content) VALUES (?, ?, ?, ?, ?, ?)',
     [type_id, loginid, password || '', title, date, content || ''],
     (err) => {
       if (err) return res.status(500).send('DB 오류: ' + err.message);
@@ -119,22 +119,53 @@ router.post('/create_process', requireLogin, (req, res) => {
   );
 });
 
-// 게시글 상세
+// 게시글 상세 (Feature 13: :typeId/:re_YN 포함)
 
-router.get('/detail/:boardId/:pNum', (req, res) => {
-  const { boardId, pNum } = req.params;
+router.get('/detail/:boardId/:typeId/:re_YN', (req, res) => {
+  const { boardId, typeId, re_YN } = req.params;
   db.query(
     `SELECT b.*, p.name FROM board b INNER JOIN person p ON b.loginid = p.loginid WHERE b.board_id=?`,
     [boardId],
     (err, rows) => {
       if (err || rows.length === 0) return res.redirect('/');
-      db.query('SELECT * FROM boardtype WHERE type_id=?', [rows[0].type_id], (err2, bt) => {
+      db.query('SELECT * FROM boardtype WHERE type_id=?', [typeId], (err2, bt) => {
         if (err2) return res.status(500).send('DB 오류');
         res.render('mainFrame', {
-          body: 'boardCRU', cu: 'R',
-          board: rows, btname: bt, pNum, typeId: rows[0].type_id
+          body: 'boardDetail',
+          board: rows[0], btname: bt, typeId, re_YN
         });
       });
+    }
+  );
+});
+
+// 답변 작성 폼
+
+router.get('/answer/:boardId/:typeId', requireLogin, requireAdmin, (req, res) => {
+  const { boardId, typeId } = req.params;
+  db.query('SELECT * FROM board WHERE board_id=?', [boardId], (err, rows) => {
+    if (err || rows.length === 0) return res.redirect('/');
+    db.query('SELECT * FROM boardtype WHERE type_id=?', [typeId], (err2, bt) => {
+      if (err2) return res.status(500).send('DB 오류');
+      res.render('mainFrame', {
+        body: 'boardAnswer',
+        original: rows[0], btname: bt, typeId
+      });
+    });
+  });
+});
+
+// 답변 저장
+
+router.post('/answer_process', requireLogin, requireAdmin, (req, res) => {
+  const { board_id, type_id, re_content, original_title } = req.body;
+  const date = new Date().toISOString().slice(0, 10);
+  db.query(
+    'INSERT INTO board (type_id, loginid, title, date, content, p_id) VALUES (?, ?, ?, ?, ?, ?)',
+    [type_id, req.session.loginid, `[답변] : ${original_title}`, date, re_content || '', board_id],
+    (err) => {
+      if (err) return res.status(500).send('DB 오류: ' + err.message);
+      res.redirect(`/board/view/${type_id}/1`);
     }
   );
 });
