@@ -14,6 +14,8 @@ const productRouter = require('./routes/productRouter');
 const personRouter = require('./routes/personRouter');
 const boardRouter = require('./routes/boardRouter');
 const purchaseRouter = require('./routes/purchaseRouter');
+const tableRouter = require('./routes/tableRouter');
+const analRouter = require('./routes/analRouter');
 const rootRouter = require('./routes/rootRouter');
 
 const app = express();
@@ -63,6 +65,8 @@ app.use('/product', productRouter);
 app.use('/person', personRouter);
 app.use('/board', boardRouter);
 app.use('/purchase', purchaseRouter);
+app.use('/table', tableRouter);
+app.use('/anal', analRouter);
 app.use('/', rootRouter);
 
 app.listen(3000, () => console.log('서버 시작: http://localhost:3000'));

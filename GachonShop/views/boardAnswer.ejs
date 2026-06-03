@@ -1,0 +1,28 @@
+<div class="container">
+  <h4><%= btname[0].title %> — 답변 작성</h4>
+
+  <table class="table table-bordered" style="max-width:800px; margin-bottom:20px;">
+    <tr><th style="width:100px;">원글 제목</th><td><%= original.title %></td></tr>
+    <tr><th>작성자</th><td><%= original.loginid %></td></tr>
+    <tr><th>작성일</th><td><%= original.date %></td></tr>
+    <tr><th>내용</th><td style="white-space:pre-wrap;"><%= original.content %></td></tr>
+  </table>
+
+  <form method="POST" action="/board/answer_process">
+    <input type="hidden" name="board_id"       value="<%= original.board_id %>">
+    <input type="hidden" name="type_id"        value="<%= typeId %>">
+    <input type="hidden" name="original_title" value="<%= original.title %>">
+
+    <div class="mb-3">
+      <label class="form-label"><strong>답변</strong></label>
+      <textarea class="form-control" name="re_content"
+                style="width:800px; height:150px;" required></textarea>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">작성</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm"
+              onclick="location.href='/board/view/<%= typeId %>/1'">목록</button>
+    </div>
+  </form>
+</div>
