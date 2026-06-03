@@ -13,6 +13,7 @@ const codeRouter = require('./routes/codeRouter');
 const productRouter = require('./routes/productRouter');
 const personRouter = require('./routes/personRouter');
 const boardRouter = require('./routes/boardRouter');
+const purchaseRouter = require('./routes/purchaseRouter');
 const rootRouter = require('./routes/rootRouter');
 
 const app = express();
@@ -61,6 +62,7 @@ app.use('/code', codeRouter);
 app.use('/product', productRouter);
 app.use('/person', personRouter);
 app.use('/board', boardRouter);
+app.use('/purchase', purchaseRouter);
 app.use('/', rootRouter);
 
 app.listen(3000, () => console.log('서버 시작: http://localhost:3000'));
